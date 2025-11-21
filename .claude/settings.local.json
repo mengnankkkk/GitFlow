@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__thinking__sequentialthinking",
+      "mcp__mcp-deepwiki__deepwiki_fetch",
+      "Bash(mvn clean install:*)",
+      "Bash(curl:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

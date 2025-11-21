@@ -1,0 +1,14 @@
+server:
+  port: 12345
+
+spring:
+  application:
+    name: git-flow-ai-backend
+  
+  ai:
+    dashscope:
+      api-key: ${ALI_API_KEY:sk-fake-key} # Default to fake key if env not set
+      chat:
+        options:
+          model: qwen-max
+          temperature: 0.1

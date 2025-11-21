@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #fff;
+        }
+        .test-box {
+            background: #252526;
+            border: 1px solid #333;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        .result {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Git Flow AI - 前端测试页面</h1>
+
+    <div class="test-box">
+        <h2>1. 基础测试</h2>
+        <p>如果你能看到这个页面，说明前端基础功能正常。</p>
+    </div>
+
+    <div class="test-box">
+        <h2>2. 后端连接测试</h2>
+        <button onclick="testBackend()">测试后端连接</button>
+        <div id="backend-result" class="result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>3. Git API 测试</h2>
+        <button onclick="testGitStatus()">测试 Git Status</button>
+        <button onclick="testGitBranches()">测试 Git Branches</button>
+        <div id="git-result" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080/api/git';
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.textContent = '正在测试...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/git/status?repoPath=E:\\github\\GitFlow');
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.textContent = '✅ 后端连接成功！\n' + JSON.stringify(data, null, 2);
+                } else {
+                    resultDiv.textContent = '❌ 后端返回错误: ' + response.status;
+                }
+            } catch (error) {
+                resultDiv.textContent = '❌ 无法连接到后端: ' + error.message + '\n\n请确保后端已启动在 http://localhost:8080';
+            }
+        }
+
+        async function testGitStatus() {
+            const resultDiv = document.getElementById('git-result');
+            resultDiv.textContent = '正在获取 Git 状态...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/status?repoPath=E:\\github\\GitFlow`);
+                const data = await response.json();
+                resultDiv.textContent = '✅ Git Status:\n' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ 错误: ' + error.message;
+            }
+        }
+
+        async function testGitBranches() {
+            const resultDiv = document.getElementById('git-result');
+            resultDiv.textContent = '正在获取分支列表...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/branches?repoPath=E:\\github\\GitFlow`);
+                const data = await response.json();
+                resultDiv.textContent = '✅ Git Branches:\n' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = '❌ 错误: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

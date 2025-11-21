@@ -1,0 +1,244 @@
+Git-Flow AI 后端架构设计文档 (Spring AI Alibaba + JGit)
+
+1. 总体系统架构 (System Architecture)
+
+本项目采用 "Electron + Spring Boot" 双进程架构。后端作为一个独立的微服务运行在用户本地，通过 HTTP/WebSocket 为前端提供 Git 智能服务。
+
+1.1 逻辑分层架构图 (Mermaid)
+
+graph TB
+    subgraph "前端进程 (Electron Renderer)"
+        VueUI[Vue 3 UI Component]
+        Store[Pinia State Management]
+        Axios[Axios HTTP Client]
+    end
+
+    subgraph "后端进程 (Spring Boot 3.x)"
+        
+        subgraph "Web Layer (接入层)"
+            GitController["GitController\n(REST API: 状态/历史)"]
+            AiController["AiController\n(REST API: 对话交互)"]
+        end
+
+        subgraph "AI Agent Layer (智能层 - Spring AI Alibaba)"
+            ChatClient["ChatClient (Qwen-Max)"]
+            PromptEngine["Prompt Template Engine\n(注入 System Prompt + Git Context)"]
+            FunctionRegistry["Function Callback Registry\n(工具路由)"]
+        end
+
+        subgraph "Service Layer (业务逻辑层)"
+            AiService["AiService\n(对话流管控/历史记忆)"]
+            GitService["GitService\n(JGit 核心封装)"]
+        end
+
+        subgraph "Git Core Layer (原理层)"
+            JGit["Eclipse JGit Library"]
+            GitRepo["Git Repository Object\n(.git 目录)"]
+            WorkingTree["Working Tree\n(项目文件)"]
+        end
+    end
+
+    subgraph "阿里云 (Model Provider)"
+        Qwen["通义千问 (Qwen-Max)\n(推理 & 工具决策)"]
+    end
+
+    %% 通信链路
+    VueUI <--> |JSON / SSE| WebLayer
+    
+    %% 内部调用
+    AiController --> AiService
+    GitController --> GitService
+    
+    %% AI 核心链路
+    AiService --> PromptEngine
+    PromptEngine --> ChatClient
+    ChatClient <--> |RPC| Qwen
+    
+    %% 工具回调链路 (Function Calling)
+    ChatClient -- "1. 决策调用" --> FunctionRegistry
+    FunctionRegistry -- "2. 映射执行" --> GitService
+    GitService -- "3. 底层操作" --> JGit
+    JGit -- "4. 读写磁盘" --> GitRepo
+
+
+2. 核心交互流程设计 (Sequence Diagram)
+
+此图展示了 Spring AI Alibaba 如何通过 Function Calling 机制，将用户的自然语言指令转化为具体的 JGit 操作。
+
+2.1 场景：用户指令 "回滚到上个版本并新建 fix 分支"
+
+sequenceDiagram
+    autonumber
+    participant User as 用户 (Vue UI)
+    participant Ctrl as AiController
+    participant AI_Svc as AiService
+    participant Agent as ChatClient (Spring AI)
+    participant LLM as 阿里云 (Qwen-Max)
+    participant Tool as GitTools (@Bean)
+    participant JGit as GitService
+
+    User->>Ctrl: POST /chat <br/>"回滚到上个版本并新建 fix 分支"
+    Ctrl->>AI_Svc: handleChat(prompt, repoPath)
+    
+    activate AI_Svc
+    AI_Svc->>JGit: getStatus() & getLog()
+    JGit-->>AI_Svc: 返回当前 Git 上下文 (Context)
+    
+    note over AI_Svc: 组装 System Prompt:\n"当前分支: master, 最后提交: a1b2c..."
+    
+    AI_Svc->>Agent: call(Prompt + FunctionTools)
+    
+    activate Agent
+    Agent->>LLM: 发送 Prompt + JSON Schema (Tools)
+    LLM-->>Agent: 响应: <br/>Call Tool "git_reset" {ref: "HEAD~1"}<br/>Call Tool "git_branch" {name: "fix"}
+    
+    note right of Agent: Spring AI 自动拦截并执行回调
+    
+    rect rgb(240, 248, 255)
+        Agent->>Tool: invoke("git_reset", "HEAD~1")
+        Tool->>JGit: git.reset().setRef("HEAD~1").call()
+        JGit-->>Tool: void
+        
+        Agent->>Tool: invoke("git_branch", "fix")
+        Tool->>JGit: git.checkout().setCreate(true).setName("fix").call()
+        JGit-->>Tool: void
+    end
+    
+    Agent->>LLM: 发送工具执行结果 (Tool Outputs)
+    LLM-->>Agent: 生成自然语言总结:\n"已回滚并创建 fix 分支"
+    deactivate Agent
+    
+    AI_Svc-->>Ctrl: 返回 Reply + ActionType
+    deactivate AI_Svc
+    Ctrl-->>User: 响应 JSON
+
+
+3. 详细类设计 (Class Design)
+
+为了让开发落地更清晰，以下是核心 Java 类的职责定义。
+
+3.1 AI 智能层 (com.example.ai)
+
+GitToolsConfig.java (核心):
+
+职责：定义所有暴露给 AI 的工具函数。
+
+注解：使用 @Configuration 和 @Bean。
+
+关键：每个 @Bean 必须有 @Description 注解，这是 LLM 理解工具用途的唯一途径。
+
+代码示例:
+
+@Bean
+@Description("获取指定数量的提交历史日志")
+public Function<LogRequest, String> getGitLog(GitService gitService) { ... }
+
+@Bean
+@Description("创建并切换到新分支")
+public Function<BranchRequest, String> createBranch(GitService gitService) { ... }
+
+
+AiService.java:
+
+职责：封装 ChatClient 调用，管理对话历史（Context），处理异常。
+
+依赖：ChatClient, GitService。
+
+3.2 Git 原理层 (com.example.service)
+
+GitService.java (JGit 封装):
+
+职责：直接操作 org.eclipse.jgit.api.Git 对象。隔离底层异常，提供干净的业务接口。
+
+核心方法：
+
+Repository openRepo(String path): 线程安全地打开仓库。
+
+String commit(String message): 执行提交。
+
+void checkout(String branch): 分支切换。
+
+List<CommitInfo> getGraph(): 获取用于前端绘图的数据结构。
+
+4. 工程配置 (Configuration)
+
+4.1 pom.xml 关键依赖
+
+<dependencies>
+    <!-- Spring AI Alibaba 核心启动器 -->
+    <dependency>
+        <groupId>com.alibaba.cloud.ai</groupId>
+        <artifactId>spring-ai-alibaba-starter</artifactId>
+        <version>1.0.0-M2</version>
+    </dependency>
+
+    <!-- Eclipse JGit: Java 实现的 Git 内核 -->
+    <dependency>
+        <groupId>org.eclipse.jgit</groupId>
+        <artifactId>org.eclipse.jgit</artifactId>
+        <version>6.8.0.202311291450-r</version>
+    </dependency>
+
+    <!-- Web 支持 -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+</dependencies>
+
+
+4.2 application.yml
+
+server:
+  port: 12345  # 使用非标准端口，避免冲突
+
+spring:
+  application:
+    name: git-flow-ai-backend
+  
+  ai:
+    dashscope:
+      api-key: ${ALI_API_KEY} # 从环境变量读取，安全第一
+      chat:
+        options:
+          # 强烈建议使用 qwen-max，它对 Function Calling 的支持最强
+          model: qwen-max
+          temperature: 0.1 # 调低温度，让工具调用更精准，减少幻觉
+
+
+5. 接口契约 (API Contract)
+
+5.1 AI 对话接口
+
+Endpoint: POST /api/ai/chat
+
+Request:
+
+{
+  "message": "这个 LoginService 类主要是做什么的？",
+  "repoPath": "C:\\Users\\Dev\\MyProject",
+  "contextFile": "src/main/java/LoginService.java" // 可选：当前选中的文件
+}
+
+
+Response:
+
+{
+  "content": "LoginService 主要负责用户认证逻辑...",
+  "toolCalls": [], // 如果触发了 Git 操作，这里会显示
+  "status": "success"
+}
+
+
+5.2 Git 状态轮询接口
+
+Endpoint: GET /api/git/status?path=...
+
+Response: 用于前端刷新左侧文件树。
+
+{
+  "branch": "master",
+  "staged": ["README.md"],
+  "modified": ["src/Main.java"],
+  "untracked": []
+}

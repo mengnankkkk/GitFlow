@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@source "../src";
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3e3e42;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #505050;
+}
+
+/* Git Graph Animation */
+.git-graph-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: dash 2s linear forwards;
+}
+
+@keyframes dash {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+body {
+    background-color: #1e1e1e;
+    color: #d1d5db;
+    overflow: hidden;
+}
+
+html,
+body,
+#app {
+    height: 100%;
+    margin: 0;
+}
