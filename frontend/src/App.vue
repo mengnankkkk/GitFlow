@@ -1,5 +1,6 @@
 <script setup>
-import MainLayout from './components/MainLayout.vue'
+// 使用不含 splitpanes 的固定布局版本
+import MainLayout from './components/MainLayout.fixed.vue'
 </script>
 
 <template>

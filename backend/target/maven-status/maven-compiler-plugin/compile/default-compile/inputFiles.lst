@@ -2,6 +2,8 @@ E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\controller\AiContr
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\controller\GitController.java
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\service\GitService.java
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\dto\GitStageRequest.java
+E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\config\LoggingInterceptor.java
+E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\config\WebConfig.java
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\dto\GitCommitRequest.java
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\GitFlowAiApplication.java
 E:\github\GitFlow\backend\src\main\java\com\example\gitflowai\ai\GitToolsConfig.java

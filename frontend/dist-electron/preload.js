@@ -1,0 +1,1 @@
+"use strict";const{ipcRenderer:n}=require("electron");window.addEventListener("DOMContentLoaded",()=>{const i=(e,t)=>{const o=document.getElementById(e);o&&(o.innerText=t)};for(const e of["chrome","node","electron"])i(`${e}-version`,process.versions[e])});window.electronAPI={minimize:()=>n.send("window-min"),maximize:()=>n.send("window-max"),close:()=>n.send("window-close")};

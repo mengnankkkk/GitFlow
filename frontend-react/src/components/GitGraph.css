@@ -1,0 +1,203 @@
+.git-graph {
+    height: 100%;
+    background-color: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+.graph-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.graph-header h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.graph-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.action-btn {
+    padding: 4px;
+    border-radius: 3px;
+    color: var(--text-secondary);
+}
+
+.action-btn:hover {
+    color: var(--text-primary);
+}
+
+.graph-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.commit-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--spacing-sm) 0;
+}
+
+.commit-item {
+    display: flex;
+    padding: var(--spacing-sm) var(--spacing-md);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.commit-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.commit-item.selected {
+    background-color: var(--bg-active);
+}
+
+.commit-graph {
+    width: 30px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.graph-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--border-color);
+    transform: translateX(-50%);
+}
+
+.graph-dot {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-blue);
+    border: 2px solid var(--bg-primary);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+.commit-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.commit-message {
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.commit-meta {
+    display: flex;
+    gap: var(--spacing-md);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.commit-hash {
+    font-family: var(--font-mono);
+    color: var(--accent-orange);
+}
+
+.commit-details {
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+    max-height: 50%;
+    overflow-y: auto;
+}
+
+.details-header {
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.details-header h4 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+}
+
+.close-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    font-size: 20px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.details-content {
+    padding: var(--spacing-md);
+}
+
+.detail-row {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    font-size: 12px;
+}
+
+.detail-label {
+    color: var(--text-secondary);
+    min-width: 80px;
+}
+
+.detail-value {
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.diff-viewer {
+    padding: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+}
+
+.diff-viewer h5 {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: var(--spacing-sm);
+}
+
+.diff-content {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: var(--spacing-md);
+    overflow-x: auto;
+}
+
+.diff-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-primary);
+    margin: 0;
+    white-space: pre;
+}

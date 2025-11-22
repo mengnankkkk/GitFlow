@@ -6,17 +6,41 @@
 const API_BASE_URL = 'http://localhost:12345/api/git';
 
 /**
+ * 规范化路径 - 将 Windows 反斜杠路径转换为正斜杠
+ * @param {string} path - 原始路径
+ * @returns {string} 规范化后的路径
+ */
+function normalizePath(path) {
+    if (!path) return path;
+    // 将所有反斜杠替换为正斜杠
+    return path.replace(/\\/g, '/');
+}
+
+/**
  * 通用请求处理函数
  */
 async function request(url, options = {}) {
+    // 创建一个AbortController用于超时控制
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+
     try {
         const response = await fetch(url, {
             ...options,
+            signal: controller.signal,
             headers: {
                 'Content-Type': 'application/json',
                 ...options.headers,
             },
         });
+
+        clearTimeout(timeoutId);
+
+        // 检查响应是否为JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('后端服务未响应或返回了非JSON数据，请检查后端服务是否正常运行');
+        }
 
         const data = await response.json();
 
@@ -26,6 +50,16 @@ async function request(url, options = {}) {
 
         return data;
     } catch (error) {
+        clearTimeout(timeoutId);
+
+        if (error.name === 'AbortError') {
+            throw new Error('请求超时，请检查后端服务(localhost:12345)是否启动');
+        }
+
+        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+            throw new Error('无法连接到后端服务，请确保后端服务(localhost:12345)已启动');
+        }
+
         console.error('API 请求错误:', error);
         throw error;
     }
@@ -37,7 +71,8 @@ async function request(url, options = {}) {
  * @returns {Promise<Object>} 状态对象，包含 added, modified, deleted, untracked 等
  */
 export async function getStatus(repoPath) {
-    const url = `${API_BASE_URL}/status?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/status?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url);
 }
 
@@ -47,7 +82,8 @@ export async function getStatus(repoPath) {
  * @returns {Promise<Object>} 包含 files 数组的对象
  */
 export async function listFiles(repoPath) {
-    const url = `${API_BASE_URL}/files?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/files?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url);
 }
 
@@ -59,7 +95,8 @@ export async function listFiles(repoPath) {
  * @returns {Promise<Object>} 包含 content 和 filePath 的对象
  */
 export async function getFileContent(repoPath, filePath, ref = null) {
-    let url = `${API_BASE_URL}/file-content?repoPath=${encodeURIComponent(repoPath)}&filePath=${encodeURIComponent(filePath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    let url = `${API_BASE_URL}/file-content?repoPath=${encodeURIComponent(normalizedPath)}&filePath=${encodeURIComponent(filePath)}`;
     if (ref) {
         url += `&ref=${encodeURIComponent(ref)}`;
     }
@@ -73,7 +110,8 @@ export async function getFileContent(repoPath, filePath, ref = null) {
  * @returns {Promise<Object>} 包含 commits 数组的对象
  */
 export async function getCommitLog(repoPath, limit = 50) {
-    const url = `${API_BASE_URL}/log?repoPath=${encodeURIComponent(repoPath)}&limit=${limit}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/log?repoPath=${encodeURIComponent(normalizedPath)}&limit=${limit}`;
     return await request(url);
 }
 
@@ -84,10 +122,11 @@ export async function getCommitLog(repoPath, limit = 50) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function stageFiles(repoPath, files) {
+    const normalizedPath = normalizePath(repoPath);
     const url = `${API_BASE_URL}/stage`;
     return await request(url, {
         method: 'POST',
-        body: JSON.stringify({ repoPath, files }),
+        body: JSON.stringify({ repoPath: normalizedPath, files }),
     });
 }
 
@@ -99,10 +138,11 @@ export async function stageFiles(repoPath, files) {
  * @returns {Promise<Object>} 提交结果，包含 commit 信息
  */
 export async function commitChanges(repoPath, message, files = null) {
+    const normalizedPath = normalizePath(repoPath);
     const url = `${API_BASE_URL}/commit`;
     return await request(url, {
         method: 'POST',
-        body: JSON.stringify({ repoPath, message, files }),
+        body: JSON.stringify({ repoPath: normalizedPath, message, files }),
     });
 }
 
@@ -113,7 +153,8 @@ export async function commitChanges(repoPath, message, files = null) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function createBranch(repoPath, branchName) {
-    const url = `${API_BASE_URL}/branch?repoPath=${encodeURIComponent(repoPath)}&branchName=${encodeURIComponent(branchName)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/branch?repoPath=${encodeURIComponent(normalizedPath)}&branchName=${encodeURIComponent(branchName)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -126,7 +167,8 @@ export async function createBranch(repoPath, branchName) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function reset(repoPath, ref) {
-    const url = `${API_BASE_URL}/reset?repoPath=${encodeURIComponent(repoPath)}&ref=${encodeURIComponent(ref)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/reset?repoPath=${encodeURIComponent(normalizedPath)}&ref=${encodeURIComponent(ref)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -138,7 +180,8 @@ export async function reset(repoPath, ref) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function fetch(repoPath) {
-    const url = `${API_BASE_URL}/fetch?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/fetch?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -150,7 +193,8 @@ export async function fetch(repoPath) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function pull(repoPath) {
-    const url = `${API_BASE_URL}/pull?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/pull?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -162,7 +206,8 @@ export async function pull(repoPath) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function push(repoPath) {
-    const url = `${API_BASE_URL}/push?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/push?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -175,7 +220,8 @@ export async function push(repoPath) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function stash(repoPath, message = null) {
-    let url = `${API_BASE_URL}/stash?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    let url = `${API_BASE_URL}/stash?repoPath=${encodeURIComponent(normalizedPath)}`;
     if (message) {
         url += `&message=${encodeURIComponent(message)}`;
     }
@@ -190,7 +236,8 @@ export async function stash(repoPath, message = null) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function stashPop(repoPath) {
-    const url = `${API_BASE_URL}/stash-pop?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/stash-pop?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -202,7 +249,8 @@ export async function stashPop(repoPath) {
  * @returns {Promise<Object>} 包含 branches 和 currentBranch 的对象
  */
 export async function listBranches(repoPath) {
-    const url = `${API_BASE_URL}/branches?repoPath=${encodeURIComponent(repoPath)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/branches?repoPath=${encodeURIComponent(normalizedPath)}`;
     return await request(url);
 }
 
@@ -213,7 +261,8 @@ export async function listBranches(repoPath) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function checkoutBranch(repoPath, branchName) {
-    const url = `${API_BASE_URL}/checkout?repoPath=${encodeURIComponent(repoPath)}&branchName=${encodeURIComponent(branchName)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/checkout?repoPath=${encodeURIComponent(normalizedPath)}&branchName=${encodeURIComponent(branchName)}`;
     return await request(url, {
         method: 'POST',
     });
@@ -226,7 +275,8 @@ export async function checkoutBranch(repoPath, branchName) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function deleteBranch(repoPath, branchName) {
-    const url = `${API_BASE_URL}/branch?repoPath=${encodeURIComponent(repoPath)}&branchName=${encodeURIComponent(branchName)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/branch?repoPath=${encodeURIComponent(normalizedPath)}&branchName=${encodeURIComponent(branchName)}`;
     return await request(url, {
         method: 'DELETE',
     });
@@ -239,7 +289,8 @@ export async function deleteBranch(repoPath, branchName) {
  * @returns {Promise<Object>} 操作结果
  */
 export async function mergeBranch(repoPath, branchName) {
-    const url = `${API_BASE_URL}/merge?repoPath=${encodeURIComponent(repoPath)}&branchName=${encodeURIComponent(branchName)}`;
+    const normalizedPath = normalizePath(repoPath);
+    const url = `${API_BASE_URL}/merge?repoPath=${encodeURIComponent(normalizedPath)}&branchName=${encodeURIComponent(branchName)}`;
     return await request(url, {
         method: 'POST',
     });

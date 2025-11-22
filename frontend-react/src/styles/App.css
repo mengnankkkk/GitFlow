@@ -1,0 +1,42 @@
+.app-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-primary);
+    overflow: hidden;
+}
+
+.main-content {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.grid-layout {
+    display: grid;
+    grid-template-columns: 20% 1fr 25%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.sidebar-area {
+    border-right: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.main-area {
+    overflow: hidden;
+}
+
+.chat-area {
+    border-left: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.bottom-panel {
+    height: 30vh;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+}

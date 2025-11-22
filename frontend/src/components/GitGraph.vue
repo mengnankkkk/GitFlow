@@ -118,11 +118,22 @@ const loadCommits = async () => {
     error.value = null
 
     try {
-        const result = await getCommitLog(repoPath.value, limit.value)
-        commits.value = result.commits
+        // 添加超时保护，防止长时间等待
+        const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('请求超时，请检查后端服务是否启动')), 5000)
+        })
+
+        const result = await Promise.race([
+            getCommitLog(repoPath.value, limit.value),
+            timeoutPromise
+        ])
+
+        commits.value = result.commits || []
     } catch (err) {
-        error.value = err.message || '加载提交历史失败'
+        error.value = err.message || '加载提交历史失败，请确保后端服务(localhost:12345)已启动'
         console.error('加载提交历史失败:', err)
+        // 设置空数组，避免后续处理出错
+        commits.value = []
     } finally {
         loading.value = false
     }
@@ -199,7 +210,8 @@ const handleBranchChange = () => {
 
 // 组件挂载时加载提交历史
 onMounted(() => {
-    loadCommits()
+    // loadCommits()  // 暂时禁用自动加载，避免后端未启动时崩溃
+    console.log('GitGraph mounted, skipping auto-load commits')
     window.addEventListener('repo-changed', handleRepoChange)
     window.addEventListener('branch-changed', handleBranchChange)
     window.addEventListener('file-open', openFile)

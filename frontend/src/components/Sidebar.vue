@@ -154,11 +154,22 @@ const refreshStatus = async () => {
     error.value = null
 
     try {
-        const status = await getStatus(repoPath.value)
-        gitStatus.value = status
+        // 添加超时保护
+        const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('请求超时，请检查后端服务是否启动')), 5000)
+        })
+
+        const status = await Promise.race([
+            getStatus(repoPath.value),
+            timeoutPromise
+        ])
+
+        gitStatus.value = status || { added: [], modified: [], deleted: [], untracked: [] }
     } catch (err) {
-        error.value = err.message || '获取状态失败'
+        error.value = err.message || '获取状态失败，请确保后端服务(localhost:12345)已启动'
         console.error('获取 Git 状态失败:', err)
+        // 设置默认空状态，避免后续处理出错
+        gitStatus.value = { added: [], modified: [], deleted: [], untracked: [] }
     } finally {
         loading.value = false
     }
@@ -336,7 +347,8 @@ const handleBranchChange = () => {
 
 // 组件挂载时加载状态
 onMounted(() => {
-    refreshStatus()
+    // refreshStatus()  // 暂时禁用自动加载，避免后端未启动时崩溃
+    console.log('Sidebar mounted, skipping auto-refresh')
     window.addEventListener('repo-changed', handleRepoChange)
     window.addEventListener('branch-changed', handleBranchChange)
 })

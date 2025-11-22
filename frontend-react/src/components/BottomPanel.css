@@ -1,0 +1,145 @@
+.bottom-panel-container {
+    height: 100%;
+    background-color: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    height: 35px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 var(--spacing-sm);
+}
+
+.panel-tabs {
+    display: flex;
+    gap: 2px;
+}
+
+.tab {
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    border-radius: 3px 3px 0 0;
+    transition: all 0.15s ease;
+}
+
+.tab:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+}
+
+.tab.active {
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    border-bottom: 2px solid var(--accent-blue);
+}
+
+.close-panel-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    font-size: 20px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.panel-content {
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--bg-primary);
+}
+
+/* 终端视图 */
+.terminal-view {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-sm);
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.terminal-output {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.terminal-line {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: 4px;
+    color: var(--text-primary);
+}
+
+.terminal-prompt {
+    color: var(--accent-green);
+    font-weight: bold;
+}
+
+.terminal-text {
+    color: var(--text-primary);
+}
+
+.terminal-success {
+    color: var(--accent-green);
+}
+
+.terminal-input-line {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+.terminal-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+}
+
+/* 输出视图 */
+.output-view {
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--spacing-sm);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.output-line {
+    margin-bottom: 4px;
+    color: var(--text-primary);
+}
+
+.output-success {
+    color: var(--accent-green);
+}
+
+/* 问题视图 */
+.problems-view {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.no-problems {
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.no-problems p {
+    margin-top: var(--spacing-sm);
+    font-size: 13px;
+}

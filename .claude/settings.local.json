@@ -6,7 +6,17 @@
       "Bash(mvn clean install:*)",
       "Bash(curl:*)",
       "Bash(netstat:*)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(dir /s /b *.ts)",
+      "Bash(npm run dev:*)",
+      "Bash(if exist dist-electron rmdir /s /q dist-electron)",
+      "Bash(if exist dist rmdir /s /q dist)",
+      "Bash(del:*)",
+      "Bash(nul)",
+      "Bash(mvn clean:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(timeout:*)",
+      "Bash(taskkill:*)"
     ],
     "deny": [],
     "ask": []

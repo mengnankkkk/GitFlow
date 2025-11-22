@@ -125,14 +125,16 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { listBranches, checkoutBranch, fetch as gitFetch } from '../utils/gitApi'
 
 // 窗口控制
+const { ipcRenderer } = window.require ? window.require('electron') : { ipcRenderer: null }
+
 const minimize = () => {
-    if (window.electronAPI) window.electronAPI.minimize()
+    if (ipcRenderer) ipcRenderer.send('window-min')
 }
 const maximize = () => {
-    if (window.electronAPI) window.electronAPI.maximize()
+    if (ipcRenderer) ipcRenderer.send('window-max')
 }
 const closeApp = () => {
-    if (window.electronAPI) window.electronAPI.close()
+    if (ipcRenderer) ipcRenderer.send('window-close')
 }
 
 // 仓库管理
@@ -179,11 +181,23 @@ const filteredBranches = computed(() => {
 
 const loadBranches = async () => {
     try {
-        const result = await listBranches(currentRepo.value)
-        branches.value = result.branches
-        currentBranch.value = result.currentBranch
+        // 添加超时保护
+        const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('请求超时，请检查后端服务是否启动')), 5000)
+        })
+
+        const result = await Promise.race([
+            listBranches(currentRepo.value),
+            timeoutPromise
+        ])
+
+        branches.value = result.branches || []
+        currentBranch.value = result.currentBranch || 'main'
     } catch (err) {
         console.error('加载分支失败:', err)
+        // 设置默认值，避免后续处理出错
+        branches.value = ['main']
+        currentBranch.value = 'main'
     }
 }
 
@@ -222,6 +236,7 @@ const handleFetch = async () => {
 
 // 组件挂载时加载分支
 onMounted(() => {
-    loadBranches()
+    // loadBranches()  // 暂时禁用自动加载，避免后端未启动时崩溃
+    console.log('Header mounted, skipping auto-load branches')
 })
 </script>

@@ -3,9 +3,9 @@ com\example\gitflowai\dto\GitCommitInfo.class
 com\example\gitflowai\dto\GitCommitRequest.class
 com\example\gitflowai\ai\GitToolsConfig$BranchRequest.class
 com\example\gitflowai\ai\GitToolsConfig$CommitRequest.class
-com\example\gitflowai\dto\GitStatusResponse.class
-com\example\gitflowai\service\GitService.class
 com\example\gitflowai\GitFlowAiApplication.class
-com\example\gitflowai\ai\GitToolsConfig.class
 com\example\gitflowai\controller\GitController.class
 com\example\gitflowai\dto\GitStageRequest.class
+com\example\gitflowai\dto\GitStatusResponse.class
+com\example\gitflowai\service\GitService.class
+com\example\gitflowai\ai\GitToolsConfig.class
